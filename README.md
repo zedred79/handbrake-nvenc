@@ -411,7 +411,7 @@ yourself with `--build-arg ENABLE_DVDCSS=true` (see below).
 |---|---|
 | `latest` | Latest build. |
 | `1.11.2` | A given HandBrake version (latest build of it). |
-| `1.11.2-v26.09.1` | HandBrake version + the jlesage release it is based on. Use this to pin an exact version. |
+| `1.11.2-v26.11.2` | HandBrake version + the jlesage release it is based on. Use this to stay on that release. |
 
 A [GitHub Actions workflow](.github/workflows/build.yml) runs every day and
 checks the latest release of jlesage/docker-handbrake. When it changes, the
@@ -422,6 +422,11 @@ workflow:
    the container starts, and the web interface answers;
 3. publishes it to GHCR, and only then records the new versions in
    [`versions.env`](versions.env).
+
+Once a month the image is also rebuilt without cache, even if nothing
+changed, to pick up Ubuntu updates for the packages installed on top of the
+base image. This republishes the same tags: to pin one exact build, use its
+digest (`ghcr.io/zedred79/handbrake-nvenc@sha256:...`).
 
 If a build fails, an issue is opened and the previous image stays
 available. The CI runners have no GPU, so the smoke test cannot run a real
@@ -459,6 +464,7 @@ Build arguments (defaults in the [`Dockerfile`](Dockerfile) and
 | `BASEIMAGE_VERSION` | Version of `jlesage/baseimage-gui`. |
 | `UBUNTU_VERSION` | Ubuntu release (base image and build stages). |
 | `ENABLE_DVDCSS` | `true` builds and includes libdvdcss. |
+| `ENABLE_FDK_AAC` | `true` adds the FDK AAC encoder. For personal use only: do not redistribute the resulting image. |
 | `HANDBRAKE_DEBUG_MODE` | HandBrake debug build: `none`, `min`, `std`, `max`. |
 
 ## Troubleshooting
@@ -503,6 +509,7 @@ timeout. The [SWAG conf](lan/swag/handbrake.subdomain.conf) does this.
 | NVIDIA NVENC / NVDEC | not usable (NVIDIA libraries need glibc) | enabled |
 | Intel Quick Sync (QSV) / AMD VCE | enabled | disabled |
 | libdvdcss | included | optional at build time (`ENABLE_DVDCSS=true`) |
+| FDK AAC encoder | included | optional at build time (`ENABLE_FDK_AAC=true`), for license reasons |
 | Scripts, web UI, settings | | the same, taken from the jlesage release |
 
 ## Credits and licenses

@@ -5,16 +5,17 @@
 # Based on the work of jlesage (https://github.com/jlesage/docker-handbrake)
 # and zocker-160 (https://github.com/zocker-160/handbrake-nvenc-docker).
 #
-# All versions are build args; the defaults below are overridden in CI with
-# the values from versions.env.
+# All versions are build args. The version defaults below mirror versions.env
+# and are updated together with it by the CI workflow.
 
 ARG UBUNTU_VERSION=26.04
-ARG BASEIMAGE_VERSION=4.14.0
+ARG BASEIMAGE_VERSION=4.15.1
 ARG HANDBRAKE_VERSION=1.11.2
-ARG DOCKER_HANDBRAKE_VERSION=v26.09.1
+ARG DOCKER_HANDBRAKE_VERSION=v26.11.2
 ARG CPU_FEATURES_VERSION=0.11.0
 ARG HANDBRAKE_DEBUG_MODE=none
 ARG ENABLE_DVDCSS=false
+ARG ENABLE_FDK_AAC=false
 
 # ---------------------------------------------------------------------------
 # Upstream files (rootfs with the start scripts + patches) from jlesage.
@@ -53,6 +54,7 @@ RUN mkdir /src \
 FROM ubuntu:${UBUNTU_VERSION} AS builder
 ARG HANDBRAKE_VERSION
 ARG HANDBRAKE_DEBUG_MODE
+ARG ENABLE_FDK_AAC
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -91,12 +93,16 @@ RUN --mount=type=bind,source=sources,target=/sources \
 # NVENC/NVDEC use the headers bundled in HandBrake's contrib; the NVIDIA
 # driver libraries are injected at runtime by the NVIDIA container toolkit.
 # QSV/VCE are disabled on purpose (this image targets NVIDIA GPUs).
-RUN cd /tmp/handbrake && ./configure \
+# FDK-AAC is off by default: its license is incompatible with HandBrake's
+# GPLv2, so binaries that include it must not be redistributed.
+RUN cd /tmp/handbrake \
+ && if [ "${ENABLE_FDK_AAC}" = "true" ]; then fdk=--enable-fdk-aac; else fdk=--disable-fdk-aac; fi \
+ && ./configure \
       --verbose \
       --prefix=/usr \
       --build=build \
       --debug="${HANDBRAKE_DEBUG_MODE}" \
-      --enable-fdk-aac \
+      "$fdk" \
       --enable-x265 \
       --enable-libdovi \
       --enable-numa \
