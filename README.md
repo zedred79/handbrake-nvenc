@@ -410,8 +410,8 @@ yourself with `--build-arg ENABLE_DVDCSS=true` (see below).
 | Tag | Content |
 |---|---|
 | `latest` | Latest build. |
-| `1.11.2` | A given HandBrake version (latest build of it). |
-| `1.11.2-v26.11.2` | HandBrake version + the jlesage release it is based on. Use this to stay on that release. |
+| `<handbrake>` (e.g. `1.11.2`) | A given HandBrake version (latest build of it). |
+| `<handbrake>-<jlesage>` (e.g. `1.11.2-v26.12.1`) | HandBrake version + the jlesage release it is based on. Use this to stay on that release. |
 
 A [GitHub Actions workflow](.github/workflows/build.yml) runs every day and
 checks the latest release of jlesage/docker-handbrake. When it changes, the
