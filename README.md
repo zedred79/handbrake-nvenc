@@ -39,8 +39,9 @@ used. This image is built on **Ubuntu 26.04 LTS** with NVENC/NVDEC enabled.
 
 ## Features
 
-- **NVENC hardware encoders**: H.264, H.265 (8 and 10 bit) and AV1 (8 and
-  10 bit, on GPUs that support it).
+- **NVENC hardware encoders**: H.264, H.265 and AV1, each in 8 and 10 bit, on
+  GPUs that support it (H.264 10 bit needs a Blackwell GPU, such as the
+  RTX 50 series).
 - **NVDEC hardware decoding** of the source video.
 - **HandBrake GUI in the browser** (port 5800), with optional VNC access
   (port 5900).
@@ -62,8 +63,9 @@ used. This image is built on **Ubuntu 26.04 LTS** with NVENC/NVDEC enabled.
   shows which codecs your GPU can encode. AV1, for example, needs an RTX 40
   series or newer.
 - The **NVIDIA driver** installed on the host, **version 610 or later**
-  (HandBrake's documented minimum, see the link above). With an older driver
-  the NVEnc encoders do not appear.
+  (required since HandBrake 1.12.0). With an older driver the NVEnc encoders
+  do not appear. If you cannot update the driver, see
+  [Troubleshooting](#troubleshooting).
 - **Docker** with the
   [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html).
 
@@ -191,7 +193,7 @@ browser.
 
 In the **Video** tab, choose one of the **NVEnc** encoders, for example
 *H.265 (NVEnc)*. Or start from a ready-made preset: **Presets → Hardware →
-H.265 NVENC 1080p** (or **H.265 NVENC 2160p 4K**).
+H.265 NVENC 1080p** (or **H.265 NVENC 2160p 4K**, **AV1 NVENC 2160p 4K**).
 
 NVEnc encoders only appear when HandBrake can use the GPU. If you do not see
 them, see [Troubleshooting](#troubleshooting).
@@ -221,8 +223,9 @@ docker exec -u 1000:1000 handbrake HandBrakeCLI \
 `-u 1000:1000` runs the command as your `USER_ID:GROUP_ID`, so the output
 file is not owned by root.
 
-Available NVENC encoders: `nvenc_h264`, `nvenc_h265`, `nvenc_h265_10bit`,
-`nvenc_av1`, `nvenc_av1_10bit`. Your GPU must support the codec.
+Available NVENC encoders: `nvenc_h264`, `nvenc_h264_10bit`, `nvenc_h265`,
+`nvenc_h265_10bit`, `nvenc_av1`, `nvenc_av1_10bit`. Your GPU must support the
+codec: `nvenc_h264_10bit` (new in HandBrake 1.12.0) needs a Blackwell GPU.
 `--enable-hw-decoding nvdec` also decodes the source on the GPU.
 
 ### Check that the GPU is really used
@@ -410,8 +413,8 @@ yourself with `--build-arg ENABLE_DVDCSS=true` (see below).
 | Tag | Content |
 |---|---|
 | `latest` | Latest build. |
-| `<handbrake>` (e.g. `1.11.2`) | A given HandBrake version (latest build of it). |
-| `<handbrake>-<jlesage>` (e.g. `1.11.2-v26.12.1`) | HandBrake version + the jlesage release it is based on. Use this to stay on that release. |
+| `<handbrake>` (e.g. `1.12.0`) | A given HandBrake version (latest build of it). |
+| `<handbrake>-<jlesage>` (e.g. `1.12.0-v26.12.3`) | HandBrake version + the jlesage release it is based on. Use this to stay on that release. |
 
 A [GitHub Actions workflow](.github/workflows/build.yml) runs every day and
 checks the latest release of jlesage/docker-handbrake. When it changes, the
@@ -481,6 +484,13 @@ log.** HandBrake cannot reach the NVIDIA libraries. Check, in order:
 
 Without a GPU this message is normal: HandBrake still works, but only with the
 CPU encoders.
+
+**The NVEnc encoders disappeared after an update.** HandBrake 1.12.0 raised
+the minimum driver to 610. Update the driver on the host, or stay on the last
+image with HandBrake 1.11.2:
+`ghcr.io/zedred79/handbrake-nvenc:1.11.2-v26.12.1`. To avoid surprises, use a
+version tag instead of `latest` (see
+[Image tags and updates](#image-tags-and-updates)).
 
 **Encoding fails with "out of memory" or "OpenEncodeSessionEx failed".**
 GeForce cards limit the number of NVENC encodes that can run at the same time.
