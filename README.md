@@ -57,7 +57,7 @@ used. This image is built on **Ubuntu 26.04 LTS** with NVENC/NVDEC enabled.
 
 - A Linux host with an **NVIDIA GPU**. According to the
   [HandBrake NVENC documentation](https://handbrake.fr/docs/en/latest/technical/video-nvenc.html),
-  HandBrake needs a GeForce RTX **Turing (RTX 2060) or newer**, or an
+  HandBrake needs a GeForce RTX **Turing (listed as 2050+) or newer**, or an
   equivalent professional/data-center GPU. The
   [NVENC support matrix](https://developer.nvidia.com/video-encode-and-decode-gpu-support-matrix-new)
   shows which codecs your GPU can encode. AV1, for example, needs an RTX 40

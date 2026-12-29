@@ -54,7 +54,7 @@ jobs:
             changed=true; bump=false
           else
             JL_TAG=$(gh api repos/jlesage/docker-handbrake/releases/latest --jq .tag_name)
-            RAW=$(curl -fsSL "https://raw.githubusercontent.com/jlesage/docker-handbrake/${JL_TAG}/Dockerfile")
+            RAW=$(curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors "https://raw.githubusercontent.com/jlesage/docker-handbrake/${JL_TAG}/Dockerfile")
             HB=$(sed -n 's/^ARG HANDBRAKE_VERSION=//p' <<<"$RAW" | head -n1)
             BASE=$(sed -n 's/^FROM jlesage\/baseimage-gui:alpine-[0-9.]*-v//p' <<<"$RAW" | head -n1)
             CPUF=$(sed -n 's/^ARG CPU_FEATURES_VERSION=//p' <<<"$RAW" | head -n1)
